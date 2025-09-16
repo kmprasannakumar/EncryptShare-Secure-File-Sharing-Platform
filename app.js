@@ -40,18 +40,19 @@ app.use(fileUpload());
 
 app.post("/", express.json(), async (req, res) => {
 
-  if (!req.files || !req.files.encryptedFile) {
-    return res.status(400).json({ msg: "No file uploaded" });
-  }
-
-  const file = req.files.encryptedFile;
-  const originalName = req.body.originalName;
-  const receiverEmail = req.body.receiverEmail;
-  const password = req.body.password;
-
-  const filename = Date.now() + "_" + file.name;
-  const uploadPath = __dirname + "/uploads/" + filename;
   try {
+    if (!req.files || !req.files.encryptedFile) {
+      console.error("No file uploaded in request.", { body: req.body, files: req.files });
+      return res.status(400).json({ msg: "No file uploaded" });
+    }
+
+    const file = req.files.encryptedFile;
+    const originalName = req.body.originalName;
+    const receiverEmail = req.body.receiverEmail;
+    const password = req.body.password;
+
+    const filename = Date.now() + "_" + file.name;
+    const uploadPath = __dirname + "/uploads/" + filename;
     await file.mv(uploadPath);
 
     const extension = path.extname(originalName);
@@ -68,25 +69,24 @@ app.post("/", express.json(), async (req, res) => {
     });
     await newFile.save();
 
-    
     if (receiverEmail) {
       try {
-        await sendEmailMailjet(receiverEmail, fileId);
+        const emailResult = await sendEmailMailjet(receiverEmail, fileId);
+        if (!emailResult.success) {
+          console.error("Email sending failed:", emailResult.error);
+          return res.status(500).json({ msg: "Error sending email", error: emailResult.error });
+        }
+        console.log("Email sent successfully:", emailResult.data);
       } catch (error) {
-        console.log("Error sending email:", error);
-
+        console.error("Exception while sending email:", error);
         return res.status(500).json({ msg: "Error sending email", error: error.message });
       }
     }
-    
 
-    res
-      .status(200)
-      .json({ msg: "File uploaded successfully", link: downloadLink });
+    res.status(200).json({ msg: "File uploaded successfully", link: downloadLink });
   } catch (err) {
-    res
-      .status(500)
-      .send({ msg: "Error while uploading file", error: err.message });
+    console.error("Error while uploading file:", err);
+    res.status(500).send({ msg: "Error while uploading file", error: err.message, stack: err.stack });
   }
 });
 
