@@ -66,5 +66,12 @@ EncryptShare is a secure, end-to-end encrypted file sharing application that all
 - Only users with the correct file ID and password can access files
 - Files are deleted after download
 
+##Application interface
+<img width="1920" height="1023" alt="image" src="https://github.com/user-attachments/assets/1378bb2c-b61f-45db-81fa-6a6347507939" />
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/ae2662b8-d8dc-4b5f-bcff-997b60ad6d14" />
+#File Download
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/4986bde8-caa5-4f8d-bb59-1aa04d39c628" />
+
+
 ## License
 MIT
